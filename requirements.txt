@@ -1,0 +1,4 @@
+# 锁定的最小依赖集(pyproject.toml 的子集)
+PyYAML>=6.0
+faster-whisper>=1.0.0
+imageio-ffmpeg>=0.4.9

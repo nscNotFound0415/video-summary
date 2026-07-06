@@ -1,0 +1,1 @@
+# 让 scripts/ 变成真正的 Python 包,支持 [project.scripts] entry point
