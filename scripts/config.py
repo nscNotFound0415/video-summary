@@ -83,7 +83,12 @@ def _auto_inject_main_model() -> str | None:
     返回 model 字符串(如 'MiniMax-M3')。失败返回 None。
 
     优先级: config.yaml llm.model > env LLM_MODEL > openclaw.json 自动 > 兜底
+
+    默认 OFF (portable by default): 必须显式 OPENCLAW_INJECT_MODEL=1 才读 ~/.openclaw,
+    否则 skill 安装到没有 ~/.openclaw 的机器上会爆。
     """
+    if os.environ.get("OPENCLAW_INJECT_MODEL") != "1":
+        return None
     cfg_path = Path.home() / ".openclaw" / "openclaw.json"
     try:
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
