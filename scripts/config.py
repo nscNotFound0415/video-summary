@@ -10,7 +10,9 @@
 """
 from __future__ import annotations
 import os
+import sys
 import json
+import shutil
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Literal
@@ -57,8 +59,30 @@ def _load_dotenv(path: Path) -> None:
             os.environ[k] = v
 
 
+def _maybe_copy_example_config(app_root: Path) -> None:
+    """兜底: 若 config.yaml 不存在但 config.example.yaml 存在, 自动复制成 yaml 模板 + 警告。
+
+    三种情况:
+      - config.yaml 存在: 不动 (regression guard: 不覆盖用户真实配置)
+      - config.yaml 不存在 + config.example.yaml 不存在: 不动 (regression guard: 不凭空造)
+      - config.yaml 不存在 + config.example.yaml 存在: copy + stderr 警告 (新行为)
+    """
+    _yaml_path = app_root / "config.yaml"
+    _example_path = app_root / "config.example.yaml"
+    if not _yaml_path.exists() and _example_path.exists():
+        shutil.copy2(_example_path, _yaml_path)
+        print(
+            f"[config] ⚠ auto-copied { _example_path.name } → { _yaml_path.name }; "
+            f"edit { _yaml_path.name } and fill YOUR_*_API_KEY_HERE placeholders.",
+            file=sys.stderr,
+        )
+
+
 # 加载顺序: config.yaml 先(默认值), 然后 .env 设到 env(更高优先级)
-_yaml_cfg = _load_yaml(APP_ROOT / "config.yaml")
+# 兜底: 若 config.yaml 不存在但 config.example.yaml 存在, 自动复制成 yaml 模板 + 警告
+_maybe_copy_example_config(APP_ROOT)
+_yaml_path = APP_ROOT / "config.yaml"
+_yaml_cfg = _load_yaml(_yaml_path)
 _load_dotenv(APP_ROOT / ".env")
 
 
