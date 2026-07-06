@@ -1,0 +1,105 @@
+# video-summary skill 配置文件示例
+# 复制为 config.yaml 后填实际值。所有变量都有合理默认值,缺失也能跑(会用 fallback)。
+# 加载顺序: config.yaml < 环境变量 (.env / shell env)
+# 也就是说环境变量优先级最高,可以临时覆盖 config.yaml。
+
+# ============================================================
+# 1. LLM (用于 6 模块总结, OpenAI 兼容协议)
+# ============================================================
+llm:
+  # OpenAI 兼容 endpoint, 任意 aliyun bailian / minimax-portal / OpenAI / 自建代理都行
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"   # aliyun bailian 示例
+  # 模型名 (与 endpoint 对应)
+  model: "qwen-plus"                                                # 任意 chat 模型都行
+  # API key (必填, 去对应平台控制台申请)
+  api_key: "YOUR_LLM_API_KEY_HERE"
+  # 请求超时(秒)
+  timeout: 180
+  # 最大输出 token
+  max_tokens: 16384
+
+# ============================================================
+# 2. aliyun DashScope (用于 qwen3-asr-flash-filetrans ASR)
+# ============================================================
+aliyun_dashscope:
+  # aliyun bailian OpenAI 兼容 endpoint
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  # API key (必填, 在 https://bailian.console.aliyun.com/ 申请)
+  api_key: "YOUR_ALIYUN_API_KEY_HERE"
+  # qwen3-asr-flash-filetrans 异步 API endpoint
+  filetrans_endpoint: "https://dashscope.aliyuncs.com/api/v1/services/audio/asr/transcription"
+  # qwen3-asr-flash 同步 API endpoint (cloud_dashscope fallback 用)
+  multimodal_endpoint: "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+
+# ============================================================
+# 3. vlogdownloader (用于拿 CDN 直链, 0.1 元/次)
+# ============================================================
+vlogdownloader:
+  # vlogdownloader API endpoint(公开)
+  api_base: "https://pv.vlogdownloader.com"
+  # API path 前缀(公开固定)
+  api_path_prefix: "/interface/pVbE/"
+  # 你的私用 token (必填, 在 https://pv.vlogdownloader.com/ 注册并获取)
+  # 注意: token 是你账户的 10 元余额账户标识, 不要泄露给他人
+  api_token: "YOUR_VLOGDOWNLOADER_TOKEN_HERE"
+
+# ============================================================
+# 4. ASR 引擎配置 (主路径)
+# ============================================================
+asr:
+  # 默认引擎: qwen_filetrans (全平台 + B 站, 全程在线, 0 字节落盘)
+  engine: "qwen_filetrans"
+  # Fallback 链(按顺序, 主失败才降级)
+  fallback_engines:
+    - "cloud_dashscope"     # 本地 wav + aliyun 同步切片
+    - "faster_whisper"      # 本地 faster-whisper 模型
+    - "funasr"              # 本地 funasr 模型
+
+# ============================================================
+# 5. Whisper / FunASR (本地 fallback 配置)
+# ============================================================
+whisper:
+  # 模型大小: tiny / base / small / medium / large-v3
+  model: "small"
+  device: "cpu"             # cpu / cuda
+  compute_type: "int8"      # int8 / float16 / float32
+  language: "zh"
+
+# ============================================================
+# 6. 路径(全部相对路径, 相对 skill 根目录)
+# ============================================================
+paths:
+  # 中间产物目录(默认 0 字节, 主路径 qwen_filetrans 不落盘)
+  downloads: "./downloads"
+  # 总结 MD 输出目录
+  outputs: "./outputs"
+  # vlogdownloader 缓存目录(state/vlog_cache.json)
+  cache: "./state"
+  # done.json 落盘目录(可选, 主 agent 读这里发飞书)
+  done: "./.video-summary-done"
+  # 哈宝/知识库 entry 目录(可选, 主 agent 写这里沉淀)
+  knowledge_entries: "./wiki/entries"
+  # .env 文件路径
+  env_file: "./.env"
+
+# ============================================================
+# 7. HTTP 探测 / 下载配置
+# ============================================================
+http:
+  # CDN URL 活性探测超时(秒)
+  probe_timeout: 15
+  # 下载直链超时(秒)
+  download_timeout: 300
+  # 分块大小(字节)
+  chunk_size: 262144       # 256KB
+
+# ============================================================
+# 8. 报告命名规则
+# ============================================================
+report:
+  # 文件名格式: {date}__{slug}__{4位hash}.md
+  date_format: "%Y-%m-%d"
+  # 中文 slug 最大长度(字符)
+  slug_max_len: 30
+  # 是否写 done.json (false = 不通知主 agent)
+  write_done: true
