@@ -3,6 +3,7 @@ name: video-summary
 description: 视频 URL → 自动转写(qwen_filetrans 公网 URL 直传,失败降级 faster_whisper)→ LLM 6 模块总结 → 单份 markdown。支持 B 站/抖音/YouTube/X/TikTok/Vimeo/Twitch/小红书/微博共 9 大平台。Trigger: 用户粘贴视频 URL 并要求"解析""总结""转录"时调用。
 version: 1.1.3
 author: nscNotFound0415
+disable-model-invocation: false
 ---
 
 ## 安装
