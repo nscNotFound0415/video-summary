@@ -49,21 +49,38 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import CONFIG
-from vlogdownloader import (
-    download as vlog_download,   # 本地文件路径仍可走下载 fallback
-    fetch_url,                   # 2026-07-02: 默认走这个,只拿公网直链,不下文件
-    lookup_url_by_local_path,
-)
-# 2026-07-03 写死: pipeline v1.1 护栏
-from pipeline_version import (
-    PIPELINE_VERSION, get_pipeline_banner, assert_v1_1_invariants,
-    CDN_ALLOWLIST, FALLBACK_ASR_ENGINES,
-    CDN_BLOCKED_BY_QWEN_FILETRANS, QWEN_FILETRANS_AUTO_FALLBACK_ERROR_CODES,
-)
-from asr_local import extract_audio, transcribe, format_ts
-from summarize import summarize_markdown
-from done_marker import write_done_marker
+try:
+    from .config import CONFIG
+    from .vlogdownloader import (
+        download as vlog_download,   # 本地文件路径仍可走下载 fallback
+        fetch_url,                   # 2026-07-02: 默认走这个,只拿公网直链,不下文件
+        lookup_url_by_local_path,
+    )
+    # 2026-07-03 写死: pipeline v1.1 护栏
+    from .pipeline_version import (
+        PIPELINE_VERSION, get_pipeline_banner, assert_v1_1_invariants,
+        CDN_ALLOWLIST, FALLBACK_ASR_ENGINES,
+        CDN_BLOCKED_BY_QWEN_FILETRANS, QWEN_FILETRANS_AUTO_FALLBACK_ERROR_CODES,
+    )
+    from .asr_local import extract_audio, transcribe, format_ts
+    from .summarize import summarize_markdown
+    from .done_marker import write_done_marker
+except ImportError:
+    from config import CONFIG
+    from vlogdownloader import (
+        download as vlog_download,   # 本地文件路径仍可走下载 fallback
+        fetch_url,                   # 2026-07-02: 默认走这个,只拿公网直链,不下文件
+        lookup_url_by_local_path,
+    )
+    # 2026-07-03 写死: pipeline v1.1 护栏
+    from pipeline_version import (
+        PIPELINE_VERSION, get_pipeline_banner, assert_v1_1_invariants,
+        CDN_ALLOWLIST, FALLBACK_ASR_ENGINES,
+        CDN_BLOCKED_BY_QWEN_FILETRANS, QWEN_FILETRANS_AUTO_FALLBACK_ERROR_CODES,
+    )
+    from asr_local import extract_audio, transcribe, format_ts
+    from summarize import summarize_markdown
+    from done_marker import write_done_marker
 
 
 # ============== 输入识别 ==============

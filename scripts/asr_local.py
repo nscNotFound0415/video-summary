@@ -7,7 +7,10 @@ import subprocess
 from pathlib import Path
 from typing import Literal, Optional
 
-from config import CONFIG
+try:
+    from .config import CONFIG
+except ImportError:
+    from config import CONFIG
 
 # 国内网络兜底:faster-whisper 默认走 huggingface.co(经常超时),
 # 这里把 HF_ENDPOINT 设为 hf-mirror.com,这样下载模型走国内镜像。

@@ -16,7 +16,10 @@ import shutil
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Literal
-from pipeline_version import DEFAULT_ASR_ENGINE  # noqa: F401  # 引用,用作锁死常量
+try:
+    from .pipeline_version import DEFAULT_ASR_ENGINE  # noqa: F401  # 引用,用作锁死常量
+except ImportError:
+    from pipeline_version import DEFAULT_ASR_ENGINE  # noqa: F401  # 引用,用作锁死常量
 
 # Skill 根目录(绝对路径)
 APP_ROOT = Path(__file__).resolve().parent.parent

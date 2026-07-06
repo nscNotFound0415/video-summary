@@ -18,7 +18,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import CONFIG
+try:
+    from .config import CONFIG
+except ImportError:
+    from config import CONFIG
 
 
 def _load_prompt() -> str:
