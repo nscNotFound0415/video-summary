@@ -509,7 +509,7 @@ def main():
         sys.exit(2)  # exit 2 = 配置错误
 
     p.add_argument("input", help="视频 URL 或本地文件路径")
-    p.add_argument("--output-dir", help="覆盖默认输出目录(默认 CONFIG.output.output_dir)")
+    p.add_argument("--output-dir", help="覆盖默认输出目录(默认 CONFIG.paths.abs(CONFIG.paths.outputs))")
     p.add_argument("--keep-downloads", action="store_true",
                    help="保留下载的视频/音频/字幕(默认解析完自动删)")
     p.add_argument("--force-fallback", choices=list(FALLBACK_ASR_ENGINES),

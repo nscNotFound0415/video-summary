@@ -51,12 +51,12 @@ def summarize_markdown(subtitle_md: str, *, source_url: str = "",
     Args:
         subtitle_md: 字幕文本(可以是 raw subtitle 或 build_subtitle_md 构造的 MD)
         source_url:  原始视频 URL(用于文件名 slug fallback)
-        output_dir:  覆盖 CONFIG.output.output_dir
+        output_dir:  覆盖 CONFIG.paths.outputs (实际 = paths.abs(paths.outputs))
 
     Returns:
         {"path": Path, "title": str, "content": str}
     """
-    out_dir = Path(output_dir) if output_dir else CONFIG.output.output_dir
+    out_dir = Path(output_dir) if output_dir else CONFIG.paths.abs(CONFIG.paths.outputs)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     system = "你是专业的视频内容分析师,严格按照模板输出结构化中文总结。"
