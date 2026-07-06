@@ -119,6 +119,34 @@ class LLMConfig:
         _yaml_cfg.get("llm", {}), "max_tokens", "LLM_MAX_TOKENS", "16384"
     )))
 
+    def chat(self, system: str, user: str, *, temperature: float = 0.3) -> str:
+        """OpenAI-compatible chat completion via stdlib urllib (no SDK dep).
+
+        Pattern borrowed from D:\\Agent\\本地应用\\apps\\视频解析\\scripts\\config.py:56-78.
+        """
+        import urllib.request
+        import json as _json
+        payload = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "temperature": temperature,
+            "max_tokens": self.max_tokens,
+        }
+        req = urllib.request.Request(
+            f"{self.base_url.rstrip('/')}/chat/completions",
+            data=_json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.api_key}" if self.api_key else "Bearer no-key",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            data = _json.loads(resp.read().decode("utf-8"))
+            return data["choices"][0]["message"]["content"]
+
 
 # ============================================================
 # 2. aliyun DashScope 配置(qwen3-asr-flash-filetrans)
@@ -319,6 +347,19 @@ class _CompatShim:
     def vlogdownloader_api_key(self):
         return self._cfg.vlogdownloader.api_token
 
+    @property
+    def ffmpeg_path(self):
+        """Adj-A: ffmpeg 二进制路径(imageio_ffmpeg 优先), 没装就 None。
+
+        防止 asr_local.py:59 的 f-string 在 ffmpeg 缺失时 AttributeError
+        把真的 FileNotFoundError 错误信息掩盖掉。
+        """
+        try:
+            import imageio_ffmpeg
+            return Path(imageio_ffmpeg.get_ffmpeg_exe())
+        except Exception:
+            return None
+
 
 # 旧代码用 CONFIG.downloads.dir, 我们让 CONFIG.downloads 变成 CompatShim
 class _CONFIGWrap:
@@ -326,9 +367,11 @@ class _CONFIGWrap:
         self._real = CONFIG()
 
     def __getattr__(self, name):
-        # 旧字段名映射
+        # 旧字段名映射 (新加 Adj-B: top-level state_dir shim)
         if name == "downloads":
             return _CompatShim(self._real)
+        if name == "state_dir":
+            return self._real.paths.abs(self._real.paths.cache)
         return getattr(self._real, name)
 
     def ensure_dirs(self):
