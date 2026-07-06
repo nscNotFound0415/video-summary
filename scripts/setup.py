@@ -107,16 +107,16 @@ def main() -> None:
 
     # 5. ASR 模型预下载 (默认 small ~460MB)
     if not args.no_preload:
-        print(f"\n[5/5] 预下载 ASR 模型 ({CONFIG.asr.whisper_model})...")
+        print(f"\n[5/5] 预下载 ASR 模型 ({CONFIG.whisper.model})...")
         if CONFIG.asr.engine != "faster_whisper":
             print(f"   ⚠️ ASR_ENGINE={CONFIG.asr.engine}, 跳过快whisper 下载")
         else:
             try:
                 from faster_whisper import WhisperModel
-                WhisperModel(CONFIG.asr.whisper_model,
-                             device=CONFIG.asr.whisper_device,
-                             compute_type=CONFIG.asr.whisper_compute_type)
-                print(f"   ✅ {CONFIG.asr.whisper_model} 已就绪")
+                WhisperModel(CONFIG.whisper.model,
+                             device=CONFIG.whisper.device,
+                             compute_type=CONFIG.whisper.compute_type)
+                print(f"   ✅ {CONFIG.whisper.model} 已就绪")
             except Exception as e:
                 print(f"   ⚠️ {type(e).__name__}: {str(e)[:120]}")
                 print("   首次 dispatch.py 时会重试下载")

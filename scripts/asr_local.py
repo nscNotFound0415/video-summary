@@ -78,10 +78,10 @@ def transcribe_with_whisper(audio_path: Path, model_name: str = None,
                              compute_type: str = None) -> list[dict]:
     """faster-whisper 转写 → [{start, end, text}, ...]"""
     from faster_whisper import WhisperModel
-    model_name = model_name or CONFIG.asr.whisper_model
-    device = device or CONFIG.asr.whisper_device
-    compute_type = compute_type or CONFIG.asr.whisper_compute_type
-    language = language or CONFIG.asr.whisper_language
+    model_name = model_name or CONFIG.whisper.model
+    device = device or CONFIG.whisper.device
+    compute_type = compute_type or CONFIG.whisper.compute_type
+    language = language or CONFIG.whisper.language
 
     model = WhisperModel(model_name, device=device, compute_type=compute_type)
     segments, info = model.transcribe(
@@ -126,7 +126,7 @@ def transcribe_with_funasr(audio_path: Path) -> list[dict]:
         vad_kwargs={"max_single_segment_time": 60000},
         punc_model="ct-punc",
         spk_model="cam++",         # 内置说话人分离
-        device="cuda" if CONFIG.asr.whisper_device == "cuda" else "cpu",
+        device="cuda" if CONFIG.whisper.device == "cuda" else "cpu",
     )
     result = model.generate(input=str(audio_path), batch_size_s=300)
     sentences = result[0].get("sentence_info", [])
