@@ -37,36 +37,51 @@ outputs/
 
 ---
 
-## 2. 安装
+## 2. 快速开始（开箱即用）
 
-### 2.1 装依赖
-
-```bash
-pip install PyYAML faster-whisper imageio-ffmpeg openai
-```
-
-### 2.2 复制配置文件
+### 2.1 一键安装
 
 ```bash
-cp config.example.yaml config.yaml
-cp .env.example .env   # 可选, 只想用环境变量覆盖时才需要
+git clone https://github.com/nscNotFound0415/video-summary.git
+cd video-summary
+pip install -e .
 ```
 
-### 2.3 填 config.yaml 的 API key
+> 💡 `pip install -e .` 会自动安装所有依赖（PyYAML、faster-whisper、imageio-ffmpeg、openai 等），无需手动逐个安装。
 
-打开 `config.yaml`, 找到三个 `YOUR_XXX_API_KEY_HERE` 占位符, 替换为真实值:
+### 2.2 首次运行（自动创建配置文件）
+
+```bash
+video-summary "https://www.bilibili.com/video/BVxxxxxx"
+```
+
+首次运行时，程序会自动：
+1. 检测到 `config.yaml` 不存在
+2. 自动复制 `config.example.yaml` → `config.yaml`
+3. 在 stderr 输出警告：`[config] ⚠ auto-copied config.example.yaml → config.yaml; edit config.yaml and fill YOUR_*_API_KEY_HERE placeholders.`
+4. 因 API key 未填而报错退出（这是预期的）
+
+### 2.3 编辑 config.yaml 填入 API key
+
+打开 `config.yaml`，找到三个 `YOUR_XXX_API_KEY_HERE` 占位符，替换为真实值：
 
 | 占位符 | 含义 | 申请地址 |
 |---|---|---|
-| `llm.api_key` | LLM 用的 API key (任意 OpenAI 兼容平台) | 见下方 6.1 节 |
-| `aliyun_dashscope.api_key` | 阿里云百炼 key, qwen_filetrans ASR 用 | 见下方 6.2 节 |
-| `vlogdownloader.api_token` | vlogdownloader 视频解析 token, 0.1 元/次 | 见下方 6.3 节 |
+| `llm.api_key` | LLM 用的 API key（任意 OpenAI 兼容平台） | 见下方 6.1 节 |
+| `aliyun_dashscope.api_key` | 阿里云百炼 key，qwen_filetrans ASR 用 | 见下方 6.2 节 |
+| `vlogdownloader.api_token` | vlogdownloader 视频解析 token，0.1 元/次 | 见下方 6.3 节 |
 
-### 2.4 跑
+### 2.4 再次运行（正常工作）
 
 ```bash
-python scripts/dispatch.py "https://www.bilibili.com/video/BVxxxxxx"
+video-summary "https://www.bilibili.com/video/BVxxxxxx"
 ```
+
+程序会：
+1. 调用 vlogdownloader 获取视频直链
+2. 调用 aliyun qwen_filetrans 进行 ASR 转写
+3. 调用 LLM 生成 6 模块总结
+4. 输出到 `outputs/2026-07-06__<标题-slug>__<hash>.md`
 
 ---
 
