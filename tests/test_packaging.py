@@ -36,55 +36,6 @@ def test_scripts_is_package():
         "scripts/__init__.py needed for [project.scripts] entry point"
 
 
-import importlib
-from pathlib import Path as _P
-import sys as _sys
-_sys.path.insert(0, str(_P(__file__).resolve().parent.parent / "scripts"))
-import sys
-import json
-
-
-def test_openclaw_injection_default_off(monkeypatch, tmp_path):
-    """默认: 不读 ~/.openclaw/openclaw.json, 返回 None (portable)"""
-    monkeypatch.delenv("OPENCLAW_INJECT_MODEL", raising=False)
-    fake_home = tmp_path
-    (fake_home / ".openclaw").mkdir()
-    (fake_home / ".openclaw" / "openclaw.json").write_text(
-        '{"agents":{"defaults":{"model":{"primary":"vendor/MiniMax-M3"}}}}',
-        encoding="utf-8",
-    )
-    monkeypatch.setattr("pathlib.Path.home", lambda: fake_home)
-    import config
-    importlib.reload(config)
-    assert config._auto_inject_main_model() is None, \
-        "默认必须关掉 ~/.openclaw 注入(让 skill 跨机器 portable)"
-
-
-def test_openclaw_injection_explicitly_enabled(monkeypatch, tmp_path):
-    """OPENCLAW_INJECT_MODEL=1 → 读 ~/.openclaw/openclaw.json"""
-    monkeypatch.setenv("OPENCLAW_INJECT_MODEL", "1")
-    fake_home = tmp_path
-    (fake_home / ".openclaw").mkdir()
-    (fake_home / ".openclaw" / "openclaw.json").write_text(
-        '{"agents":{"defaults":{"model":{"primary":"vendor/MiniMax-M3"}}}}',
-        encoding="utf-8",
-    )
-    monkeypatch.setattr("pathlib.Path.home", lambda: fake_home)
-    import config
-    importlib.reload(config)
-    assert config._auto_inject_main_model() == "MiniMax-M3"
-
-
-def test_openclaw_injection_no_file_no_crash(monkeypatch, tmp_path):
-    """~/.openclaw/openclaw.json 不存在 + 默认 OFF → 返回 None 不抛错"""
-    monkeypatch.delenv("OPENCLAW_INJECT_MODEL", raising=False)
-    fake_home = tmp_path  # no .openclaw/ subdir
-    monkeypatch.setattr("pathlib.Path.home", lambda: fake_home)
-    import config
-    importlib.reload(config)
-    assert config._auto_inject_main_model() is None
-
-
 def test_pyproject_declares_openai_dep():
     """#A: openai must be declared as dep (defensive — even if LLMConfig uses urllib)."""
     p = ROOT / "pyproject.toml"

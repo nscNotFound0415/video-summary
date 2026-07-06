@@ -78,7 +78,7 @@ message(
 1. 用户在飞书 DM 发视频 URL
 2. 主 agent 收到 URL → 识别是视频链接(B站/抖音/YouTube 等)
 3. 主 agent 跑 dispatch.py(不派 subagent,主 agent 自己跑)
-   - 命令: cd ~/.openclaw/skills/video-summary && python3 scripts/dispatch.py "<URL>"
+   - 命令: cd <video-summary 安装目录> && python scripts/dispatch.py "<URL>"
    - 超时: 默认 600s,后台跑
 4. 跑完检查 done.json:
    - status=ok → 走流程 4a

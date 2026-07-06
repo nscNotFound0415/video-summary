@@ -2,10 +2,17 @@
 .env
 .env.local
 
+# 用户真实配置(secrets 在 .env, 这里是非 secret 的本地配置)
+config.yaml
+
 # 中间产物(默认 0 字节, 但用户开 --keep-downloads 会用)
 downloads/
 outputs/
 state/
+.video-summary-done/
+
+# pip install 产物
+video_summary.egg-info/
 
 # Python
 __pycache__/
