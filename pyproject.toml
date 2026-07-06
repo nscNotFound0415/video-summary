@@ -7,7 +7,11 @@ dependencies = [
     "PyYAML>=6.0",
     "faster-whisper>=1.0.0",
     "imageio-ffmpeg>=0.4.9",
+    "openai>=1.0",
 ]
+
+[tool.setuptools.package-data]
+video-summary = ["references/**/*.md"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]

@@ -83,3 +83,40 @@ def test_openclaw_injection_no_file_no_crash(monkeypatch, tmp_path):
     import config
     importlib.reload(config)
     assert config._auto_inject_main_model() is None
+
+
+def test_pyproject_declares_openai_dep():
+    """#A: openai must be declared as dep (defensive — even if LLMConfig uses urllib)."""
+    p = ROOT / "pyproject.toml"
+    data = tomllib.loads(p.read_text(encoding="utf-8"))
+    deps = data["project"].get("dependencies", [])
+    assert any("openai" in d.lower() for d in deps), \
+        f"pyproject.toml dependencies must include 'openai>=1.0', got {deps}"
+
+
+def test_pyproject_includes_references_in_package_data():
+    """#A: [tool.setuptools.package-data] must include references/**/*.md so summarize.md ships in pip install."""
+    p = ROOT / "pyproject.toml"
+    data = tomllib.loads(p.read_text(encoding="utf-8"))
+    pkg_data = data.get("tool", {}).get("setuptools", {}).get("package-data", {})
+    # flatten all string-list values into one big string
+    flat = " ".join(
+        item
+        for v in pkg_data.values()
+        for item in (v if isinstance(v, list) else [v])
+    )
+    assert "references" in flat and "*.md" in flat, \
+        f"package-data must include references/**/*.md, got {pkg_data!r}"
+
+
+def test_skill_md_has_disable_model_invocation_explicit():
+    """#C: frontmatter must explicitly declare disable-model-invocation: false (OpenCode best practice)."""
+    p = ROOT / "SKILL.md"
+    txt = p.read_text(encoding="utf-8")
+    assert txt.startswith("---\n"), "frontmatter missing"
+    fm = txt.split("---", 2)[1]
+    assert "disable-model-invocation:" in fm, \
+        f"frontmatter must explicitly set 'disable-model-invocation: false', got:\n{fm}"
+    val = [l for l in fm.splitlines() if l.strip().startswith("disable-model-invocation:")][0]
+    assert val.split(":", 1)[1].strip().lower() == "false", \
+        f"disable-model-invocation must be 'false' (skill is user-invoked), got: {val!r}"
