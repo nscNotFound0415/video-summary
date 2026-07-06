@@ -10,6 +10,9 @@ dependencies = [
     "openai>=1.0",
 ]
 
+[tool.setuptools]
+packages = ["scripts"]
+
 [tool.setuptools.package-data]
 video-summary = ["references/**/*.md"]
 
