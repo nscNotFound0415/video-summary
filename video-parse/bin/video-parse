@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""video-parse —— 全局命令行入口。
+
+第一行之后立刻 ``sys.dont_write_bytecode = True``:
+**必须**在 import 任何业务模块(``_shared`` / ``asr_online``)之前生效,
+否则会在老三套目录里落下 ``.pyc`` 字节码(违反「老三套零改动」红线)。
+
+``sys.path`` 用 ``Path(__file__).resolve()`` 相对推算,不写死 ``/home/ubuntu``。
+"""
+import sys
+
+sys.dont_write_bytecode = True
+
+from pathlib import Path  # noqa: E402
+
+#: bin/ 的上级目录 = 包含 video_parse 包的那一层
+TOOL_ROOT = Path(__file__).resolve().parent.parent
+if str(TOOL_ROOT) not in sys.path:
+    sys.path.insert(0, str(TOOL_ROOT))
+
+from video_parse.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

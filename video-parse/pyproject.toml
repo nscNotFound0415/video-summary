@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "video-parse"
+version = "1.0.0"
+description = "视频/音频 → 带时间戳逐字稿的原子能力(B站 + 本地文件)"
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.24", "yt-dlp>=2024.1.1"]
+
+[project.scripts]
+video-parse = "video_parse.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["video_parse*"]

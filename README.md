@@ -1,5 +1,59 @@
 # video-summary
 
+## 2026-12-31 更新：`video-parse` 通用视频转写原子能力（推荐）
+
+这次更新把仓库从**绑死知识库 / 付费 `vlogdownloader` 下载 / 本地 `faster_whisper` 降级**的旧管线，升级为一个**可被任意 agent 直接调用的独立视频转写原子能力** `video-parse/`：不依赖本仓库其它目录、不写知识库、不调付费下载服务、永不回落本地 Whisper，默认输出带时间戳的逐字稿，可选 AI 摘要。
+
+**特性要点**
+
+- 原生字幕优先（B站 `exact` 时间戳锚点，零下载零 ASR），无字幕才拉音轨走在线 ASR（MiniMax → Gemini，禁用本地 Whisper）
+- 包内 `video_parse/_vendor/` 自包含后备：本机可复用 `agent-new` 原件，独立克隆自动切后备，功能一致
+- 纯标准库 HTTP + CLI，stdout 默认只有一个 JSON 回执（正文落盘，避免撑爆 agent 上下文）
+- 幂等缓存、覆盖率/缺口质检告警、cookie 只读隔离、摘要失败隔离
+- 不保证抖音 / YouTube / 小红书 / 微博 / 快手 / 微信视频号（返回码 4，如实告知）
+
+**诚实的平台支持矩阵**
+
+| 平台 | 状态 |
+|---|---|
+| B站（链接 / BV号 / b23 短链 / 分享文案 / `?p=N` 分P） | ✅ 保证（原生字幕优先） |
+| 本地音视频文件（mp4/mkv/mov/webm/m4a/mp3/wav 等） | ✅ 保证（在线 ASR） |
+| 抖音 / YouTube / 小红书 / 微博 / 快手 / 微信视频号 | ❌ 不保证，返回退出码 4 |
+
+**30 秒快速上手**（`git clone` 后直接跑，无需 `pip install`）：
+
+```bash
+git clone https://github.com/nscNotFound0415/video-summary.git
+python3 video-summary/video-parse/bin/video-parse \
+  "https://www.bilibili.com/video/BV15qQwB4EZ9" \
+  --out ~/scratch/vp-bili
+# 回执里读 files.transcript（transcript.md）拿逐字稿；--summary 可额外出摘要
+```
+
+**文档入口**：[`video-parse/README.md`](video-parse/README.md)（完整说明）、[`video-parse/skill/SKILL.md`](video-parse/skill/SKILL.md)（agent 技能契约）、[根 `SKILL.md`](SKILL.md)（`video-summary` 技能入口，已升级至 2.0.0）。
+
+**Python API**：
+
+```python
+import sys
+sys.path.insert(0, "video-summary/video-parse")
+from video_parse import transcribe
+
+res = transcribe("https://www.bilibili.com/video/BV15qQwB4EZ9",
+                 out_dir="/home/ubuntu/scratch/vp-bili", summary=True)
+print(res["status"], res["exit_code"], res["files"]["transcript"])
+```
+
+`transcribe()` 绝不调用 `sys.exit()`：预期内失败通过返回字典的 `status` / `error_code` 表达。
+
+---
+
+## 历史归档：video-summary v1.1.3 原始说明（仅存档，不建议新接入使用）
+
+> ⚠️ **注意**：下方旧 `scripts/` 依赖付费 `vlogdownloader` 余额（原账户已欠费）、含本地 `faster_whisper` 降级、输出目录按旧约定写入。**新接入请一律使用上方的 `video-parse/`**，不要再运行 `scripts/dispatch.py`。
+
+# video-summary
+
 视频 URL → 自动转写 → LLM 6 模块总结 → 单份 markdown。
 
 **`fetch_url` → `qwen_filetrans(URL)` → LLM 总结 → `done.json`**, 全程在线, 默认 **0 字节落盘**(只有本地 cache)。

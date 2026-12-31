@@ -31,3 +31,15 @@ Thumbs.db
 *.log
 *.tmp
 *.bak
+
+# 追加:目录与产物通用忽略(不忽略 .env.example / config.example.yaml)
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+config.yaml
+state/
+.ytdlp-cookies-*
